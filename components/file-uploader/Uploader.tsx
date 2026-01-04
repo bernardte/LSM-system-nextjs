@@ -25,7 +25,12 @@ interface UploaderState {
   fileType: "image" | "video";
 }
 
-const Uploader = () => {
+interface UploaderProps {
+  value?: string;
+  onChange?: (value: string) => void;
+}
+
+const Uploader = ({ value, onChange } : UploaderProps) => {
   const [fileState, setFileState] = useState<UploaderState>({
     error: false,
     file: null,
@@ -33,7 +38,8 @@ const Uploader = () => {
     id: null,
     isDeleting: false,
     progress: 0,
-    uploading: false
+    uploading: false,
+    key: value,
   });
 
   const uploadFile = async (file: File) => {
@@ -68,7 +74,7 @@ const Uploader = () => {
         return;
       }
 
-      const { presignedUrl, key } = await presignedResponse.json();
+      const { presignedUrl, key: presignedUrlKey } = await presignedResponse.json();
 
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -82,10 +88,7 @@ const Uploader = () => {
               progress: Math.round(percentageCompleted)
             }));
 
-            console.log(
-              "percentage completed upload file: ",
-              percentageCompleted
-            );
+            
           }
         };
 
@@ -96,9 +99,10 @@ const Uploader = () => {
               ...prev,
               progress: 100,
               uploading: false,
-              key: key
+              key: presignedUrlKey
             }));
 
+            onChange?.(presignedUrlKey); 
             toast.success("File uploaded successfully");
 
             resolve();
@@ -134,7 +138,7 @@ const Uploader = () => {
         const file = acceptedFiles[0];
 
         // Tell browser i no need to allocate RAM memory anymore to preview image
-        if (!fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
+        if (fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
           URL.revokeObjectURL(fileState.objectUrl as string);
         }
 
@@ -186,9 +190,11 @@ const Uploader = () => {
         return;
       }
 
-      if (!fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
+      if (fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
         URL.revokeObjectURL(fileState.objectUrl as string);
       }
+
+      onChange?.("");
 
       setFileState({
         error: false,
@@ -274,7 +280,7 @@ const Uploader = () => {
 
   useEffect(() => {
     return () => {
-      if (!fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
+      if (fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
         URL.revokeObjectURL(fileState.objectUrl as string);
       }
     };
