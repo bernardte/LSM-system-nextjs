@@ -15,6 +15,8 @@ export const RichTextEditor = ({ field } :  { field: any }) => {
     ],
     // Don't render immediately on the server to avoid SSR issues
     immediatelyRender: false,
+
+    // customize the editor layout
     editorProps: {
       attributes: {
         class:
