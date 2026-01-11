@@ -1,6 +1,12 @@
-import "server-only";
+import { tryCatch } from "@/hooks/try-catch";
+import { env } from "../env";
 import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+
+
+if(env.NEXT_RUNTIME !== "nodejs"){
+  await tryCatch(Promise.resolve().then(() => require("server-only")));
+}
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
