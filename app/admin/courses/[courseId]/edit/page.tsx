@@ -48,7 +48,7 @@ const EditRoute = async ({ params }: { params: Params }) => {
               <CardDescription>Here you can update your course structrue</CardDescription>
             </CardHeader>
             <CardContent>
-              <CourseStructure />
+              <CourseStructure data={data}/>
             </CardContent>
           </Card>
         </TabsContent>

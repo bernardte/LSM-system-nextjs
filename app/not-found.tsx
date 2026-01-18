@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 
 const NotFound = () => {
   const router = useRouter();
-
   return (
     <div className="bg-background flex min-h-screen items-center justify-center px-4">
       <div className="bg-card flex max-w-md flex-col items-center gap-4 rounded-2xl border p-8 text-center shadow-sm">

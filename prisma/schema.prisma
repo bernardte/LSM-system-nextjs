@@ -25,7 +25,7 @@ model User {
   accounts      Account[]
   courses       Course[]
 
-  role       String? @default("user")
+  role       String?   @default("user")
   banned     Boolean?  @default(false)
   banReason  String?
   banExpires DateTime?
@@ -98,8 +98,9 @@ model Course {
   status           CourseStatus @default(Draft)
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
-  User             User?        @relation(fields: [userId], references: [id])
+  User             User?        @relation(fields: [userId], references: [id]) //! relation to user model one to many relation.
   userId           String?
+  chapter         Chapter[] //! relation to chapters model, one to many relation
 }
 
 enum CourseLevel {
@@ -112,4 +113,28 @@ enum CourseStatus {
   Draft
   Published
   Archived
+}
+
+model Chapter {
+  id        String   @id @default(uuid())
+  title     String
+  position  Int // position of the chapter in the course since with using id is uuid unable to know which item position 
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id])
+  lessons   Lesson[] //! relation the lessons model, one to many relation
+}
+
+model Lesson {
+  id           String   @id @default(uuid())
+  title        String
+  description  String? //! Optional(?)  description for the lesson represent in  
+  thumbnailKey String? //! Optional (?) thumbnail image for the lessson
+  videoKey     String? //! video url for the lesson
+  position     Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  chapter      Chapter  @relation(fields: [chapterId], references: [id])
+  chapterId    String
 }
