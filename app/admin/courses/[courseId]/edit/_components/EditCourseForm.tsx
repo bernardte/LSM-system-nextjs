@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { Loader2, PlusIcon, RefreshCw, SparkleIcon } from "lucide-react";
+import { Loader2, RefreshCw, SparkleIcon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";

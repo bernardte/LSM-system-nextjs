@@ -45,6 +45,31 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
     objectUrl: fileUrl,
   });
 
+  useEffect(() => {
+    // When the form is empty input clears the value, etc. thumbnail preview should be removed
+    if (!value) {
+      if (fileState.objectUrl && !fileState.objectUrl.startsWith("http")) {
+        URL.revokeObjectURL(fileState.objectUrl);
+      }
+
+      setFileState({
+        error: false,
+        file: null,
+        fileType: "image",
+        id: null,
+        isDeleting: false,
+        progress: 0,
+        uploading: false,
+        key: "",
+        objectUrl: ""
+      });
+
+      return;
+    }
+
+  }, []);
+
+
   const uploadFile = async (file: File) => {
     setFileState((prev) => ({
       ...prev,
@@ -162,7 +187,7 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
     [fileState.objectUrl]
   );
 
-  // Remove File
+  //! Remove File
   const handleRemoveFile = async () => {
     if (fileState.isDeleting || !fileState.objectUrl) return;
 
