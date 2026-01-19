@@ -37,6 +37,7 @@ import {
   Trash2
 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 interface CourseStructureProps {
   data: AdminCourseSingularType;
@@ -67,19 +68,98 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
     })) || [];
 
   const [items, setItems] = useState(initialItems);
+  console.log(items);
 
   const handleDragEnd = (event: any) => {
+    //! active is the item being dragged
+    //! over is the item being dragged over and potentially swapped with
     const { active, over } = event;
 
-    if (!over) return;
+    if (!over || active.id === over.id) return;
 
-    if (active.id !== over.id) {
-      setItems((items) => {
-        const oldIndex = items.indexOf(active.id);
-        const newIndex = items.indexOf(over.id);
+    const activeId = active.id;
+    const overId = over.id;
 
-        return arrayMove(items, oldIndex, newIndex);
-      });
+    //? Determine if we're dragging a chapter or a lesson 
+    const activeType = active.data.current?.type as "chapter" | "lesson";
+    const overType = over.data.current?.type as "chapter" | "lesson";
+    const courseId = data.id;
+
+    if(activeType === "chapter"){
+      let targetChapterId = null;
+
+      if(overType === "chapter"){
+        //* scenario !: if user dragged chapter over another chapter
+        targetChapterId = overId;
+      }else if(overType === "lesson"){
+        //* scenario 2: if user dragged chapter over a lesson, we need to get the chapterId of the lesson being dragged over
+        targetChapterId = over.data.current?.chapterId ?? null;
+      }
+
+      if(!targetChapterId) {
+        toast.error("Could not determine target chapter for reordering.");
+        return;
+      }
+
+      const oldIndex = items.findIndex((chapter) => chapter.id === activeId);
+      const newIndex = items.findIndex((chapter) => chapter.id === targetChapterId);
+
+      if(oldIndex === -1 || newIndex === -1){
+        toast.error("Could not determine chapter indices for reordering.");
+        return;
+      }
+
+      const chaptersNewOrder = arrayMove(items, oldIndex, newIndex);
+      const updatedChapterForState = chaptersNewOrder.map((chapter, index) => ({
+        ...chapter,
+        order: index + 1
+      }));
+    
+      //TODO: Call API to update chapter order in backend
+      const previousItems = [...items];
+      setItems(updatedChapterForState);
+    }
+
+    if(activeType === "lesson" && overType === "lesson"){
+      const chapterId = active.data.current?.chapterId;
+      const overChapterId = over.data.current?.chapterId;
+
+      // * scenario: user only allowed to reorder lessons within the same chapter
+      if(!chapterId || chapterId !== overChapterId){
+        toast.error("Lesson move between chapters is not supported yet.");
+        return;
+      }
+
+      const chapterIndex = items.findIndex((chapter) => chapter.id === chapterId);
+
+      if(chapterIndex === -1){
+        toast.error("Could not determine chapter for lesson reordering.");
+        return;
+      }
+
+      const chapterToUpdate = items[chapterIndex];
+      const oldLessonIndex = chapterToUpdate.lessons.findIndex((lesson) => lesson.id === activeId);
+      const newLessonIndex = chapterToUpdate.lessons.findIndex((lesson) => lesson.id === overId);
+
+      if(oldLessonIndex === -1 || newLessonIndex === -1){
+        toast.error("Could not determine lesson indices for reordering.");
+        return;
+      }
+
+      const reorderedLessons = arrayMove(chapterToUpdate.lessons, oldLessonIndex, newLessonIndex);
+      const updatedChapterForState = reorderedLessons.map((lesson, index) => ({
+        ...lesson,
+        order: index + 1,
+      }));
+
+      const newItems = [...items];
+      newItems[chapterIndex] = {
+        ...chapterToUpdate,
+        lessons: updatedChapterForState
+      }
+
+      const previousItems = [...items];
+      setItems(newItems);
     }
   };
 
