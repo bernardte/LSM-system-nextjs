@@ -10,7 +10,8 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  DraggableSyntheticListeners
+  DraggableSyntheticListeners,
+  DragEndEvent
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -38,7 +39,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
-
+import { reorderChapters, reorderLessons } from "../actions";
+import DeleteLesson from "./DeleteLesson";
+import DeleteChapter from "./DeleteChapter";
+import NewChapterModal from "./NewChapterModal";
+import NewLessonModal from "./NewLessonModal";
 interface CourseStructureProps {
   data: AdminCourseSingularType;
 }
@@ -70,7 +75,7 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
   const [items, setItems] = useState(initialItems);
   console.log(items);
 
-  const handleDragEnd = (event: any) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     //! active is the item being dragged
     //! over is the item being dragged over and potentially swapped with
     const { active, over } = event;
@@ -80,31 +85,33 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
     const activeId = active.id;
     const overId = over.id;
 
-    //? Determine if we're dragging a chapter or a lesson 
+    //? Determine if we're dragging a chapter or a lesson
     const activeType = active.data.current?.type as "chapter" | "lesson";
     const overType = over.data.current?.type as "chapter" | "lesson";
     const courseId = data.id;
 
-    if(activeType === "chapter"){
+    if (activeType === "chapter") {
       let targetChapterId = null;
 
-      if(overType === "chapter"){
+      if (overType === "chapter") {
         //* scenario !: if user dragged chapter over another chapter
         targetChapterId = overId;
-      }else if(overType === "lesson"){
+      } else if (overType === "lesson") {
         //* scenario 2: if user dragged chapter over a lesson, we need to get the chapterId of the lesson being dragged over
         targetChapterId = over.data.current?.chapterId ?? null;
       }
 
-      if(!targetChapterId) {
+      if (!targetChapterId) {
         toast.error("Could not determine target chapter for reordering.");
         return;
       }
 
       const oldIndex = items.findIndex((chapter) => chapter.id === activeId);
-      const newIndex = items.findIndex((chapter) => chapter.id === targetChapterId);
+      const newIndex = items.findIndex(
+        (chapter) => chapter.id === targetChapterId
+      );
 
-      if(oldIndex === -1 || newIndex === -1){
+      if (oldIndex === -1 || newIndex === -1) {
         toast.error("Could not determine chapter indices for reordering.");
         return;
       }
@@ -114,52 +121,116 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
         ...chapter,
         order: index + 1
       }));
-    
+
       //TODO: Call API to update chapter order in backend
       const previousItems = [...items];
       setItems(updatedChapterForState);
+
+      if (courseId) {
+        const chapterToUpdate = updatedChapterForState.map((chapter) => ({
+          id: chapter.id,
+          position: chapter.order
+        }));
+
+        //! To delay execution and control when the promise starts.
+        const reorderChaptersPromise = () =>
+          reorderChapters(courseId, chapterToUpdate);
+
+        toast.promise(reorderChaptersPromise(), {
+          loading: "Reordering Chapters...",
+          success: (result) => {
+            if (result.success) {
+              return result.message;
+            }
+
+            throw new Error(result.message); //* force rejection
+          },
+          error: () => {
+            // Revert state on error
+            setItems(previousItems);
+            return "Failed to reorder chapters.";
+          }
+        });
+      }
     }
 
-    if(activeType === "lesson" && overType === "lesson"){
+    if (activeType === "lesson" && overType === "lesson") {
       const chapterId = active.data.current?.chapterId;
       const overChapterId = over.data.current?.chapterId;
 
       // * scenario: user only allowed to reorder lessons within the same chapter
-      if(!chapterId || chapterId !== overChapterId){
+      if (!chapterId || chapterId !== overChapterId) {
         toast.error("Lesson move between chapters is not supported yet.");
         return;
       }
 
-      const chapterIndex = items.findIndex((chapter) => chapter.id === chapterId);
+      const chapterIndex = items.findIndex(
+        (chapter) => chapter.id === chapterId
+      );
 
-      if(chapterIndex === -1){
+      if (chapterIndex === -1) {
         toast.error("Could not determine chapter for lesson reordering.");
         return;
       }
 
       const chapterToUpdate = items[chapterIndex];
-      const oldLessonIndex = chapterToUpdate.lessons.findIndex((lesson) => lesson.id === activeId);
-      const newLessonIndex = chapterToUpdate.lessons.findIndex((lesson) => lesson.id === overId);
+      const oldLessonIndex = chapterToUpdate.lessons.findIndex(
+        (lesson) => lesson.id === activeId
+      );
+      const newLessonIndex = chapterToUpdate.lessons.findIndex(
+        (lesson) => lesson.id === overId
+      );
 
-      if(oldLessonIndex === -1 || newLessonIndex === -1){
+      if (oldLessonIndex === -1 || newLessonIndex === -1) {
         toast.error("Could not determine lesson indices for reordering.");
         return;
       }
 
-      const reorderedLessons = arrayMove(chapterToUpdate.lessons, oldLessonIndex, newLessonIndex);
-      const updatedChapterForState = reorderedLessons.map((lesson, index) => ({
+      const reorderedLessons = arrayMove(
+        chapterToUpdate.lessons,
+        oldLessonIndex,
+        newLessonIndex
+      );
+      const updatedLessonForState = reorderedLessons.map((lesson, index) => ({
         ...lesson,
-        order: index + 1,
+        order: index + 1
       }));
 
       const newItems = [...items];
       newItems[chapterIndex] = {
         ...chapterToUpdate,
-        lessons: updatedChapterForState
-      }
+        lessons: updatedLessonForState
+      };
 
       const previousItems = [...items];
       setItems(newItems);
+
+      if (courseId) {
+        const lessonsToUpdate = updatedLessonForState.map((lesson) => ({
+          id: lesson.id,
+          position: lesson.order
+        }));
+
+        //! To delay execution and control when the promise starts.
+        const reorderedLessonsPromise = () =>
+          reorderLessons(chapterId, lessonsToUpdate, courseId);
+
+        toast.promise(reorderedLessonsPromise(), {
+          loading: "Reordering Lessons...",
+          success: (result) => {
+            if (result.success) {
+              return result.message;
+            }
+
+            throw new Error(result.message);
+          },
+          error: () => {
+            // Revert state on error
+            setItems(previousItems);
+            return "Failed to reorder lessons.";
+          }
+        });
+      }
     }
   };
 
@@ -182,6 +253,21 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
     })
   );
 
+  const deleteLesson = (lessonId: string) => {
+    setItems((prevItems) =>
+      prevItems.map((chapter) => ({
+        ...chapter,
+        lessons: chapter.lessons.filter((lesson) => lesson.id !== lessonId)
+      }))
+    );
+  };
+
+  const deleteChapter = (chapterId: string) => {
+    setItems((prevItems) =>
+      prevItems.filter((chapter) => chapter.id !== chapterId)
+    );
+  };
+
   return (
     <DndContext
       collisionDetection={rectIntersection}
@@ -191,8 +277,9 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
       <Card>
         <CardHeader className="border-border flex flex-row items-center justify-between border-b">
           <CardTitle>Chapters</CardTitle>
+          <NewChapterModal courseId={data.id} />
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-8">
           <SortableContext strategy={verticalListSortingStrategy} items={items}>
             {items.map((item) => (
               //! Component representing a sortable item
@@ -236,9 +323,11 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
                             {item.title}
                           </p>
                         </div>
-                        <Button size={"icon"} variant={"outline"}>
-                          <Trash2 className="size-4" />
-                        </Button>
+                        <DeleteChapter
+                          chapterId={item.id}
+                          courseId={data.id}
+                          onDeleteChapter={deleteChapter}
+                        />
                       </div>
 
                       <CollapsibleContent>
@@ -261,6 +350,7 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
                                         size={"icon"}
                                         variant={"ghost"}
                                         {...lessonListener}
+                                        className="cursor-grab"
                                       >
                                         <GripVertical size={4} />
                                       </Button>
@@ -272,21 +362,22 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
                                         {lesson.title}
                                       </Link>
                                     </div>
-                                    <Button size={"icon"} variant={"outline"}>
-                                      <Trash2 className="size-4" />
-                                    </Button>
+                                    <DeleteLesson
+                                      chapterId={item.id}
+                                      courseId={data.id}
+                                      lessonId={lesson.id}
+                                      onDeleteLesson={deleteLesson}
+                                    />
                                   </div>
                                 )}
                               </SortableItem>
                             ))}
                           </SortableContext>
                           <div className="p-2">
-                            <Button
-                              variant={"outline"}
-                              className="w-full cursor-pointer rounded-none"
-                            >
-                              Create New Lesson
-                            </Button>
+                            <NewLessonModal
+                              chapterId={item.id}
+                              courseId={data.id}
+                            />
                           </div>
                         </div>
                       </CollapsibleContent>
