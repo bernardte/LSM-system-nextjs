@@ -28,7 +28,7 @@ import { toast } from "sonner";
 
 const NewLessonModal = ({
   courseId,
-  chapterId
+  chapterId,
 }: {
   courseId: string;
   chapterId: string;
@@ -40,7 +40,7 @@ const NewLessonModal = ({
     if (!open) {
       form.reset();
     }
-    
+
     setIsOpen(open);
   };
 

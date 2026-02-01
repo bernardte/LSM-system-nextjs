@@ -6,6 +6,16 @@ import Menubar from "./Menubar";
 import TextAlign from "@tiptap/extension-text-align";
 
 export const RichTextEditor = ({ field } :  { field: any }) => {
+  function safeParse(value: unknown) {
+    if(typeof value !== "string") return value;
+
+    try{
+      return JSON.parse(value);
+    }catch(error){
+      return value;
+    }
+  }
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -27,8 +37,8 @@ export const RichTextEditor = ({ field } :  { field: any }) => {
     onUpdate: ({ editor }) => {
       field.onChange(JSON.stringify(editor.getJSON()));
     },
-    
-    content: field.value ? JSON.parse(field.value) : "<p>Hello world</P>"
+
+    content: field.value ? safeParse(field.value) : "<p>Hello world</P>"
   });
 
   return (

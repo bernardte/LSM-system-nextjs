@@ -43,31 +43,39 @@ export const RenderErrorState = () => {
 export const RenderUploadedState = ({
   previewUrl,
   isDeleting,
+  fileType,
   handleRemoveFile
 }: {
   previewUrl: string;
   isDeleting: boolean;
+  fileType: "image" | "video";
   handleRemoveFile: () => Promise<void>;
 }) => {
   return (
-    <div>
-      <Image
-        src={previewUrl}
-        alt="Uplaoded File"
-        fill
-        className="object-contain p-2"
-      />
+    <div className="relative feiyo w-full h-full flex items-center justify-center">
+      {fileType === "image" ? (
+        <Image
+          src={previewUrl}
+          alt="Uplaoded File"
+          fill
+          className="object-contain p-2"
+        />
+      ) : (
+        <video src={previewUrl} controls className="h-full w-full rounded-md" />
+      )}
       <Button
         type="button"
         variant={"destructive"}
         size={"icon"}
-        className={cn("absolute top-4 right-4 pointer-events-auto cursor-pointer", isDeleting && "pointer-events-none opacity-50")}
+        className={cn(
+          "pointer-events-auto absolute top-4 right-4 cursor-pointer",
+          isDeleting && "pointer-events-none opacity-50"
+        )}
         onClick={(e) => {
           e.stopPropagation(); // 🛑 stop bubbling
           handleRemoveFile();
         }}
         disabled={isDeleting}
-        
       >
         {isDeleting ? (
           <Loader2 className="size-4 animate-spin" />

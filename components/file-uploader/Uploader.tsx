@@ -29,9 +29,10 @@ interface UploaderState {
 interface UploaderProps {
   value?: string;
   onChange?: (value: string) => void;
+  fileTypeAccepted: "image" | "video";
 }
 
-const Uploader = ({ value, onChange } : UploaderProps) => {
+const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
   const fileUrl = useConstructUrl(value || "");
   const [fileState, setFileState] = useState<UploaderState>({
     error: false,
@@ -42,7 +43,7 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
     progress: 0,
     uploading: false,
     key: value,
-    objectUrl: fileUrl,
+    objectUrl: value ? fileUrl : undefined
   });
 
   useEffect(() => {
@@ -55,7 +56,7 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
       setFileState({
         error: false,
         file: null,
-        fileType: "image",
+        fileType: fileTypeAccepted,
         id: null,
         isDeleting: false,
         progress: 0,
@@ -66,100 +67,98 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
 
       return;
     }
-
   }, []);
 
-
-  const uploadFile = async (file: File) => {
-    setFileState((prev) => ({
-      ...prev,
-      uploading: true,
-      progress: 0
-    }));
-
-    try {
-      //! 1. Get presigned URL
-      const presignedResponse = await fetch("/api/s3/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fileName: file.name,
-          contentType: file.type,
-          size: file.size,
-          isImage: true
-        })
-      });
-
-      if (!presignedResponse.ok) {
-        toast.error("Failed to get presigned URL");
-        setFileState((prev) => ({
-          ...prev,
-          uploading: false,
-          progress: 0,
-          error: true
-        }));
-
-        return;
-      }
-
-      const { presignedUrl, key: presignedUrlKey } = await presignedResponse.json();
-
-      await new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-
-        //! handling the file
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable) {
-            const percentageCompleted = (event.loaded / event.total) * 100; //! current upload file megabyte  divide by total file upload megabyte and times with 100 to convert percentage
-            setFileState((prev) => ({
-              ...prev,
-              progress: Math.round(percentageCompleted)
-            }));
-
-            
-          }
-        };
-
-        //! handle successful uploaded
-        xhr.onload = () => {
-          if (xhr.status === 200 || xhr.status === 204) {
-            setFileState((prev) => ({
-              ...prev,
-              progress: 100,
-              uploading: false,
-              key: presignedUrlKey
-            }));
-
-            onChange?.(presignedUrlKey); 
-            toast.success("File uploaded successfully");
-
-            resolve();
-          } else {
-            reject(new Error("File Upload Failed"));
-          }
-        };
-
-        //! Error handling
-        xhr.onerror = () => {
-          reject(new Error("Uplaod Failed"));
-        };
-
-        xhr.open("PUT", presignedUrl); //* "PUT" request by using presigned URL
-        xhr.setRequestHeader("Content-Type", file.type); //* set the request header file type
-        xhr.send(file); //* send the file to the server
-      });
-    } catch (error) {
-      toast.error("Something went wrong");
+  const uploadFile = useCallback(async (file: File) => {
+    const uploadFile = async (file: File) => {
       setFileState((prev) => ({
         ...prev,
-        progress: 0,
-        error: true,
-        uploading: true
+        uploading: true,
+        progress: 0
       }));
-    }
-  };
 
-  //! handling file accepting
+      try {
+        //! 1. Get presigned URL
+        const presignedResponse = await fetch("/api/s3/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type,
+            size: file.size,
+            isImage: fileTypeAccepted === "image" ? true : false
+          })
+        });
+
+        if (!presignedResponse.ok) {
+          toast.error("Failed to get presigned URL");
+          setFileState((prev) => ({
+            ...prev,
+            uploading: false,
+            progress: 0,
+            error: true
+          }));
+
+          return;
+        }
+
+        const { presignedUrl, key: presignedUrlKey } =
+          await presignedResponse.json();
+
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+
+          //! handling the file
+          xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+              const percentageCompleted = (event.loaded / event.total) * 100; //! current upload file megabyte  divide by total file upload megabyte and times with 100 to convert percentage
+              setFileState((prev) => ({
+                ...prev,
+                progress: Math.round(percentageCompleted)
+              }));
+            }
+          };
+
+          //! handle successful uploaded
+          xhr.onload = () => {
+            if (xhr.status === 200 || xhr.status === 204) {
+              setFileState((prev) => ({
+                ...prev,
+                progress: 100,
+                uploading: false,
+                key: presignedUrlKey
+              }));
+
+              onChange?.(presignedUrlKey);
+              toast.success("File uploaded successfully");
+
+              resolve();
+            } else {
+              reject(new Error("File Upload Failed"));
+            }
+          };
+
+          //! Error handling
+          xhr.onerror = () => {
+            reject(new Error("Uplaod Failed"));
+          };
+
+          xhr.open("PUT", presignedUrl); //* "PUT" request by using presigned URL
+          xhr.setRequestHeader("Content-Type", file.type); //* set the request header file type
+          xhr.send(file); //* send the file to the server
+        });
+      } catch (error) {
+        toast.error("Something went wrong");
+        setFileState((prev) => ({
+          ...prev,
+          progress: 0,
+          error: true,
+          uploading: true
+        }));
+      }
+    };
+  }, [fileTypeAccepted, onChange]);
+
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
@@ -177,14 +176,14 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
           objectUrl: URL.createObjectURL(file),
           error: false,
           id: uuidv4(),
-          fileType: "image",
+          fileType: fileTypeAccepted,
           isDeleting: false
         });
 
         uploadFile(file);
       }
     },
-    [fileState.objectUrl]
+    [fileState, uploadFile, fileTypeAccepted]
   );
 
   //! Remove File
@@ -227,7 +226,7 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
       setFileState({
         error: false,
         file: null,
-        fileType: "image",
+        fileType: fileTypeAccepted,
         id: null,
         isDeleting: false,
         progress: 0,
@@ -299,6 +298,7 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
           previewUrl={fileState.objectUrl}
           isDeleting={fileState.isDeleting}
           handleRemoveFile={handleRemoveFile}
+          fileType={fileState.fileType}
         />
       );
     }
@@ -316,7 +316,8 @@ const Uploader = ({ value, onChange } : UploaderProps) => {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { "image/*": [] },
+    accept:
+      fileTypeAccepted === "video" ? { "video/*": [] } : { "image/*": [] },
     maxFiles: 1,
     multiple: false,
     maxSize: 5 * 1024 * 1024, // 5mb
