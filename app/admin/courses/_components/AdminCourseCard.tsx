@@ -54,7 +54,7 @@ const AdminCourseCard = ({ course }: { course: AdminCourseType }) => {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href={`admin/courses/${course.id}/delete`}>
+              <Link href={`/admin/courses/${course.id}/delete`}>
                 <Trash2 className="mr-2 size-4 text-destructive" />
                 Delete Course
               </Link>
