@@ -61,7 +61,11 @@ export const RenderUploadedState = ({
           className="object-contain p-2"
         />
       ) : (
-        <video src={previewUrl} controls className="h-full w-full rounded-md" />
+        <video 
+          src={previewUrl} 
+          controls 
+          className="h-full w-full rounded-md" 
+        />
       )}
       <Button
         type="button"

@@ -37,7 +37,7 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
   const [fileState, setFileState] = useState<UploaderState>({
     error: false,
     file: null,
-    fileType: "image",
+    fileType: fileTypeAccepted,
     id: null,
     isDeleting: false,
     progress: 0,
@@ -47,7 +47,6 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
   });
 
   useEffect(() => {
-    // When the form is empty input clears the value, etc. thumbnail preview should be removed
     if (!value) {
       if (fileState.objectUrl && !fileState.objectUrl.startsWith("http")) {
         URL.revokeObjectURL(fileState.objectUrl);
@@ -62,15 +61,19 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
         progress: 0,
         uploading: false,
         key: "",
-        objectUrl: ""
+        objectUrl: undefined
       });
-
-      return;
+    } else {
+      setFileState((prev) => ({
+        ...prev,
+        key: value,
+        objectUrl: useConstructUrl(value)
+      }));
     }
-  }, []);
+  }, [value, fileTypeAccepted]);
+
 
   const uploadFile = useCallback(async (file: File) => {
-    const uploadFile = async (file: File) => {
       setFileState((prev) => ({
         ...prev,
         uploading: true,
@@ -156,7 +159,6 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
           uploading: true
         }));
       }
-    };
   }, [fileTypeAccepted, onChange]);
 
   const onDrop = useCallback(
@@ -320,7 +322,7 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
       fileTypeAccepted === "video" ? { "video/*": [] } : { "image/*": [] },
     maxFiles: 1,
     multiple: false,
-    maxSize: 5 * 1024 * 1024, // 5mb
+    maxSize: fileTypeAccepted === "image" ? 5 * 1024 * 1024 : 5000 * 1024 * 1024, // 5mb for image and 5 GB for video file
     onDropRejected: rejectedFiles,
     disabled: fileState.uploading || !!fileState.objectUrl
   });
