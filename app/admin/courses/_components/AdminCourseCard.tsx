@@ -6,7 +6,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import {
   ArrowRight,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { DropdownMenuSeparator } from "@radix-ui/react-dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const AdminCourseCard = ({ course }: { course: AdminCourseType }) => {
   const thumbnailUrl = useConstructUrl(course.fileKey);
@@ -107,3 +108,38 @@ const AdminCourseCard = ({ course }: { course: AdminCourseType }) => {
 };
 
 export default AdminCourseCard;
+
+export const AdminCourseCardSkeleton = () => {
+  return (
+    <Card className="group relative py-0 gap-8">
+      <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
+        {/* Card Header */}
+        <Skeleton className="h-6 w-16 rounded-full"/>
+        <Skeleton className="size-8 rounded-md" />
+      </div>
+      <div className="w-full relative h-fit">
+        {/* Thumbnail image */}
+        <Skeleton className="w-full rounded-t-lg aspect-video object-cover h-[250px]" />
+      </div>
+      <CardContent>
+        {/* title */}
+        <Skeleton className="h-6 w-3/4 mb-2 rounded" /> 
+        <Skeleton className="h-4 w-full mb-4 rounded" />
+        <div className="mt-4 flex items-center gap-x-5">
+          {/* Description */}
+          <div className="flex items-center gap-x-2">
+            <Skeleton className="size-6 rounded-md"/>
+            <Skeleton className="h-4 w-10 rounded-md"/>
+          </div>
+          <div className="flex items-center gap-x-2">
+            <Skeleton className="size-6 rounded-md"/>
+            <Skeleton className="h-4 w-10 rounded-md"/>
+          </div>
+        </div> 
+
+        {/* Button */}
+        <Skeleton className="mt-4 h-10 w-full rounded"/>
+      </CardContent>
+    </Card>
+  )
+}

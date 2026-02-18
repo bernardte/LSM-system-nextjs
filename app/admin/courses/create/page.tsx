@@ -44,10 +44,12 @@ import { tryCatch } from "@/hooks/try-catch";
 import { createCourse } from "./actions";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useConfetti } from "@/hooks/use-confetti";
 
 const CourseCreationPage = () => {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const { triggerConfetti } = useConfetti();
   // 1. Define form.
   const form = useForm<CourseSchemaType>({
     resolver: zodResolver(courseSchema) as Resolver<CourseSchemaType>,
@@ -76,7 +78,7 @@ const CourseCreationPage = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-
+        triggerConfetti();
         //* reset react-hook-form
         form.reset();
 

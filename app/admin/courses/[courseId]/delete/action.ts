@@ -14,7 +14,9 @@ export const deleteCourse = async (courseId: string): Promise<ApiResponse> => {
             where: {
                 id: courseId,
             },
-        })
+        });
+
+        
 
         revalidatePath("/admin/courses");
         return {
