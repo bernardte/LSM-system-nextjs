@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma/db";
 import { requireAdmin } from "./require-admin";
 
 export async function adminGetCourses(){
+    //! load for all data to show, if data have 1000 courses above, associate with pagination in future(associate with skeleton loading in UI)
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     await requireAdmin();
 
     const data = await prisma.course.findMany({

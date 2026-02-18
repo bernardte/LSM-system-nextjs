@@ -122,7 +122,7 @@ model Chapter {
   courseId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  course    Course   @relation(fields: [courseId], references: [id])
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons   Lesson[] //! relation the lessons model, one to many relation
 }
 
@@ -135,6 +135,6 @@ model Lesson {
   position     Int
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  chapter      Chapter  @relation(fields: [chapterId], references: [id])
+  chapter      Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   chapterId    String
 }

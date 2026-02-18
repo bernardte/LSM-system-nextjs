@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { courseCategories, courseLevels, courseStatus } from "../constant/adminPage";
+import {
+  courseCategories,
+  courseLevels,
+  courseStatus
+} from "../constant/adminPage";
 
 //? coerce: auto convert price from string to number, since frontend price will passing as a string.
 export const courseSchema = z.object({
@@ -63,4 +67,34 @@ export const courseSchema = z.object({
     })
 });
 
+export const chapterSchema = z.object({
+  name: z
+    .string()
+    .min(3, { message: "Name must be at least 3 characters long." }),
+  courseId: z
+    .uuid({ message: "Invalid courseId" })
+    .nonempty({ message: "courseId is required!" })
+});
+
+export const lessonSchema = z.object({
+  name: z
+    .string()
+    .min(3, { message: "Name must be at least 3 characters long." }),
+  courseId: z
+    .uuid({ message: "Invalid course id" })
+    .nonempty({ message: "course id is required!" }),
+  chapterId: z
+    .uuid({ message: "Invalid chapter id" })
+    .nonempty({ message: "chapter id is required!" }),
+  description: z
+    .string()
+    .min(3, { message: "Description must be at least 3 characters long." })
+    .optional(),
+
+  videoKey: z.string().optional(),
+  thumbnailKey: z.string().optional()
+});
+
 export type CourseSchemaType = z.infer<typeof courseSchema>;
+export type ChapterSchemaType = z.infer<typeof chapterSchema>;
+export type LessonSchemaType = z.infer<typeof lessonSchema>;

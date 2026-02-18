@@ -63,7 +63,9 @@ const EditCourseForm = ({ data }: EditCourseFormProps) => {
 
   const onSubmit = async (values: CourseSchemaType) => {
     startTransition(async () => {
-      const { data: result, error } = await tryCatch(editCourse(values, data.id));
+      const { data: result, error } = await tryCatch(
+        editCourse(values, data.id)
+      );
 
       if (error) {
         toast.error("An unexpected error occured. Please try again.");
@@ -164,7 +166,11 @@ const EditCourseForm = ({ data }: EditCourseFormProps) => {
             <FormItem className="w-full">
               <FormLabel>Thumbnail Image</FormLabel>
               <FormControl>
-                <Uploader value={field.value} onChange={field.onChange} />
+                <Uploader
+                  value={field.value}
+                  onChange={field.onChange}
+                  fileTypeAccepted="image"
+                />
                 {/* <Input placeholder="Thumbnail url" {...field} /> */}
               </FormControl>
               <FormMessage />
