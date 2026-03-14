@@ -1,5 +1,6 @@
 import { getAllCourses } from "@/app/data/course/get-all-courses";
-import PublicCourseCard from "../_components/PublicCourseCard";
+import PublicCourseCard, { PublicCourseCardSkeleton } from "../_components/PublicCourseCard";
+import { Suspense } from "react";
 
 const PublicCoursesPage = () => {
   return (
@@ -13,8 +14,10 @@ const PublicCoursesPage = () => {
           learning goals.
         </p>
       </div>
-
-      <RenderCourse />
+      
+      <Suspense fallback={loadingSkeletonsLayout()}>
+        <RenderCourse />
+      </Suspense>
     </div>
   );
 };
@@ -35,6 +38,10 @@ const RenderCourse = async () => {
 }
 const loadingSkeletonsLayout = () => {
     return (
-        <div className=""></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <PublicCourseCardSkeleton key={index} />
+          ))}
+        </div>
     )
 }
