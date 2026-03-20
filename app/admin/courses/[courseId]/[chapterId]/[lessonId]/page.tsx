@@ -14,7 +14,7 @@ const LessonIdPage = async ({ params } : { params: Params }) => {
     console.log(lesson);
     return (
         <LessonForm data={lesson} chapterId={chapterId} courseId={courseId} />
-    )
+    );
 }
 
 export default LessonIdPage;
