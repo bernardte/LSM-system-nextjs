@@ -1,27 +1,27 @@
 "use server";
 
 import { requireAdmin } from "@/app/data/admin/require-admin";
-import arcjet, { detectBot, fixedWindow } from "@/lib/arcjet/arcjet";
+import arcjet, { fixedWindow } from "@/lib/arcjet/arcjet";
 import { prisma } from "@/lib/prisma/db";
 import { ApiResponse } from "@/lib/types";
-import { chapterSchema, ChapterSchemaType, courseSchema, CourseSchemaType, lessonSchema, LessonSchemaType } from "@/lib/zod/zodSchema";
+import {
+  chapterSchema,
+  ChapterSchemaType,
+  courseSchema,
+  CourseSchemaType,
+  lessonSchema,
+  LessonSchemaType
+} from "@/lib/zod/zodSchema";
 import { request } from "@arcjet/next";
 import { revalidatePath } from "next/cache";
 
-const aj = arcjet
-  .withRule(
-    detectBot({
-      mode: "LIVE",
-      allow: []
-    })
-  )
-  .withRule(
-    fixedWindow({
-      mode: "LIVE",
-      window: "1m",
-      max: 5
-    })
-  );
+const aj = arcjet.withRule(
+  fixedWindow({
+    mode: "LIVE",
+    window: "1m",
+    max: 5
+  })
+);
 
 export const editCourse = async (
   data: CourseSchemaType,
@@ -178,25 +178,27 @@ export const reorderChapters = async (
   }
 };
 
-export const createChapter = async(values: ChapterSchemaType): Promise<ApiResponse> => {
+export const createChapter = async (
+  values: ChapterSchemaType
+): Promise<ApiResponse> => {
   await requireAdmin();
   try {
     const result = chapterSchema.safeParse(values);
-    if(!result?.success){
+    if (!result?.success) {
       return {
         status: "error",
         message: "Invalid Data",
-        success: false,
+        success: false
       };
     }
 
-    await prisma.$transaction(async(tx) => {
+    await prisma.$transaction(async (tx) => {
       const maxPosition = await tx.chapter.findFirst({
         where: {
           courseId: result.data.courseId
         },
         select: {
-          position: true,
+          position: true
         },
         orderBy: {
           position: "desc"
@@ -207,7 +209,7 @@ export const createChapter = async(values: ChapterSchemaType): Promise<ApiRespon
         data: {
           title: result.data.name,
           courseId: result.data.courseId,
-          position: (maxPosition?.position ?? 0) + 1,
+          position: (maxPosition?.position ?? 0) + 1
         }
       });
     });
@@ -217,18 +219,20 @@ export const createChapter = async(values: ChapterSchemaType): Promise<ApiRespon
     return {
       status: "success",
       message: "Chapter created successfully",
-      success: true,
-    }
+      success: true
+    };
   } catch (error) {
     return {
       status: "error",
       message: "Failed to create chapter",
-      success: false,
+      success: false
     };
   }
-}
+};
 
-export const createLesson = async(values: LessonSchemaType): Promise<ApiResponse> => {
+export const createLesson = async (
+  values: LessonSchemaType
+): Promise<ApiResponse> => {
   await requireAdmin();
   try {
     const result = lessonSchema.safeParse(values);
@@ -264,7 +268,7 @@ export const createLesson = async(values: LessonSchemaType): Promise<ApiResponse
         }
       });
     });
-    
+
     revalidatePath(`/admin/courses/${result.data.courseId}/edit`);
 
     return {
@@ -279,7 +283,7 @@ export const createLesson = async(values: LessonSchemaType): Promise<ApiResponse
       success: false
     };
   }
-}
+};
 
 export const deleteLesson = async ({
   chapterId,
@@ -372,7 +376,7 @@ export const deleteLesson = async ({
 
 export const deleteChapter = async ({
   chapterId,
-  courseId,
+  courseId
 }: {
   chapterId: string;
   courseId: string;
@@ -407,7 +411,9 @@ export const deleteChapter = async ({
 
     const chapters = courseWithChapters.chapter;
     //! Find the chapter to be deleted
-    const chapterToDelete = chapters.find((chapter) => chapter.id === chapterId);
+    const chapterToDelete = chapters.find(
+      (chapter) => chapter.id === chapterId
+    );
 
     if (!chapterToDelete) {
       return {
@@ -418,7 +424,9 @@ export const deleteChapter = async ({
     }
 
     //! Get remaining chapters before deletion to reorder
-    const remainingChapters = chapters.filter((chapter) => chapter.id !== chapterId);
+    const remainingChapters = chapters.filter(
+      (chapter) => chapter.id !== chapterId
+    );
     //! Reorder the remaining chapters, starting from position 1, omitting the deleted chapter's position (overwrite positions)
     const updates = remainingChapters.map((chapter, index) => {
       return prisma.chapter.update({
