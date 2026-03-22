@@ -153,6 +153,8 @@ model Enrollment {
   userId    String
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+
+  @@unique([userId, courseId]) //! tell prisma user id and course id is an unique id
 }
 
 enum EnrollmentStatus {

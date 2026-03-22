@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import { CheckIcon } from "lucide-react";
 import Image from "next/image";
+import { enrollInCourseAction } from "./actions";
 
 type SlugPageParams = Promise<{ slug: string }>;
 
@@ -253,8 +254,13 @@ const SlugPage = async ({ params }: { params: SlugPageParams }) => {
                 </ul>
               </div>
 
-              <Button className="rounded-none w-full">Enroll Now!</Button>
-              <p className="text-sm text-muted-foreground text-center mt-2">
+              <form action={async() => {
+                "use server";
+                enrollInCourseAction(course.id);
+                }}>
+                <Button className="w-full rounded-none">Enroll Now!</Button>
+              </form>
+              <p className="text-muted-foreground mt-2 text-center text-sm">
                 30 Days Money-Back Guarantee
               </p>
             </CardContent>
