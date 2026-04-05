@@ -17,7 +17,8 @@ export const env = createEnv({
     AWS_REGION: z.string().min(1),
     NEXT_RUNTIME: z.string().min(1),
     STRIPE_PUBLISHABLE_KEY: z.string().min(1),
-    STRIPE_SECRET_KEY: z.string().min(1)
+    STRIPE_SECRET_KEY: z.string().min(1),
+    STRIPE_WEBHOOK_SECRET: z.string().min(1),
   },
   client: {
     NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES: z.string().min(1)

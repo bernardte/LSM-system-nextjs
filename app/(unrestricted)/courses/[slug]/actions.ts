@@ -1,15 +1,44 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { ApiResponse } from "@/lib/types";
 import { requireUser } from "@/app/data/user/require-user";
 import { prisma } from "@/lib/prisma/db";
 import { stripe } from "@/lib/stripe/stripe";
+import Stripe from "stripe";
+import { env } from "@/lib/env";
+import arcjet, { fixedWindow } from "@/lib/arcjet/arcjet";
+import { request } from "@arcjet/next";
+
+const aj = arcjet.withRule(
+  fixedWindow({
+    mode: "LIVE",
+    window: "1m",
+    max: 5
+  })
+)
 
 export async function enrollInCourseAction(
   courseId: string
-): Promise<ApiResponse> {
+): Promise<ApiResponse | never> {
   const user = await requireUser();
+  let checkOutSessionUrl: string;
+
   try {
+
+    const req = await request();
+    const decision = await aj.protect(req, {
+      fingerprint: user.id,
+    })
+
+    if(decision.isDenied()){
+      return {
+        success: false,
+        message: "You have been blocked due to too many requests, Please try again later.",
+        status: "error"
+      }
+    }
+
     //! find specific course being trigger the enroll now button
     const course = await prisma.course.findUnique({
       where: {
@@ -120,24 +149,43 @@ export async function enrollInCourseAction(
       const checkoutSession = stripe.checkout.sessions.create({
         customer: stripeCustomerId,
         line_items: [
-            {
-                price: "asd",
-                quantity: 1,
-            }
-        ]
+          {
+            price: "price_1TIohyQAB0G0H0hsNWKIajup",
+            quantity: 1
+          }
+        ],
+        mode: "payment",
+        success_url: `${env.BETTER_AUTH_URL}/payment/success`,
+        cancel_url: `${env.BETTER_AUTH_URL}/payment/cancel`,
+        metadata: {
+          userId: user.id,
+          courseId: course.id,
+          enrollmentId: enrollment.id
+        }
       });
+
+      return {
+        enrollment,
+        checkoutUrl: (await checkoutSession).url
+      };
     });
 
-    return {
-      success: true,
-      message: "Stripe customer created",
-      status: "success"
-    };
+    checkOutSessionUrl = result.checkoutUrl as string;
   } catch (error) {
+    if (error instanceof Stripe.errors.StripeError) {
+      return {
+        success: false,
+        message: `Payment processing error: ${error.message}`,
+        status: "error"
+      };
+    }
+
     return {
       success: false,
       message: "Failed to enroll in course",
       status: "error"
     };
   }
+
+  redirect(checkOutSessionUrl);
 }
