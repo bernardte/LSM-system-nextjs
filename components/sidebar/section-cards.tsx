@@ -1,3 +1,4 @@
+import { adminGetDashboardStats } from "@/app/data/admin/admin-get-dashboard-stats";
 import {
   Card,
   CardDescription,
@@ -7,7 +8,9 @@ import {
 } from "@/components/ui/card";
 import { IconBook, IconPlaylistX, IconShoppingCart, IconUsers } from "@tabler/icons-react";
 
-export function SectionCards() {
+export async function SectionCards() {
+  const { totalSignUps, totalCustomers, totalCourses, totalLessons } = await adminGetDashboardStats();
+  
   return (
     <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <Card className="@container/card">
@@ -15,7 +18,7 @@ export function SectionCards() {
           <div>
             <CardDescription>Total Signups</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              1200
+              {totalSignUps}
             </CardTitle>
           </div>
           <IconUsers className="size-6 text-muted-foreground"/>
@@ -29,9 +32,9 @@ export function SectionCards() {
       <Card className="@container/card">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <div className="">
-            <CardDescription>Total Users</CardDescription>
+            <CardDescription>Total Customers</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              2400
+              {totalCustomers}
             </CardTitle>
           </div>
           <IconShoppingCart className="size-6 text-muted-foreground" />
@@ -47,7 +50,7 @@ export function SectionCards() {
           <div className="">
             <CardDescription>Total Courses</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              100
+              {totalCourses}
             </CardTitle>
           </div>
           <IconBook className="size-6 text-muted-foreground"/>
@@ -63,7 +66,7 @@ export function SectionCards() {
           <div className="">
             <CardDescription>Total Lessons</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              1000
+              {totalLessons}
             </CardTitle>
           </div>
           <IconPlaylistX className="text-muted-foreground size-6" />
