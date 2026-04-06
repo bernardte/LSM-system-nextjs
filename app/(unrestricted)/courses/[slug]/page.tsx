@@ -1,7 +1,6 @@
 import { getIndividualCourse } from "@/app/data/course/get-course";
 import { RenderDescription } from "@/components/rich-text-editor/RenderDescription";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Collapsible,
@@ -20,6 +19,10 @@ import {
 } from "@tabler/icons-react";
 import { CheckIcon } from "lucide-react";
 import Image from "next/image";
+import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
+import Link from "next/link";
+import EnrollmentButton from "../../_components/EnrollmentButton";
+import { buttonVariants } from "@/components/ui/button";
 
 type SlugPageParams = Promise<{ slug: string }>;
 
@@ -32,6 +35,7 @@ const SlugPage = async ({ params }: { params: SlugPageParams }) => {
       (total, chapter) => total + chapter.lessons.length,
       0
     ) || 0;
+  const isEnrolled = await checkIfCourseBought(course.id);
 
   return (
     <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -253,8 +257,12 @@ const SlugPage = async ({ params }: { params: SlugPageParams }) => {
                 </ul>
               </div>
 
-              <Button className="rounded-none w-full">Enroll Now!</Button>
-              <p className="text-sm text-muted-foreground text-center mt-2">
+                {isEnrolled === true ? (
+                  <Link href={"/dashboard"} className={buttonVariants({ className: "w-full" })}>Watch Course</Link>
+                ): (
+                  <EnrollmentButton courseId={course.id} />
+                )}
+              <p className="text-muted-foreground mt-2 text-center text-sm">
                 30 Days Money-Back Guarantee
               </p>
             </CardContent>

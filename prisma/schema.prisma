@@ -25,10 +25,13 @@ model User {
   accounts      Account[]
   courses       Course[]
 
-  role       String?   @default("user")
-  banned     Boolean?  @default(false)
+  stripeCustomerId String? @unique
+
+  role       String?      @default("user")
+  banned     Boolean?     @default(false)
   banReason  String?
   banExpires DateTime?
+  enrollment Enrollment[]
 
   @@unique([email])
   @@map("user")
@@ -100,7 +103,8 @@ model Course {
   updatedAt        DateTime     @updatedAt
   User             User?        @relation(fields: [userId], references: [id]) //! relation to user model one to many relation.
   userId           String?
-  chapter         Chapter[] //! relation to chapters model, one to many relation
+  chapter          Chapter[] //! relation to chapters model, one to many relation
+  enrollment       Enrollment[] //! relation to enrollment model, one to many relation since once course can have many enrollment but one enrollment only belong to one course
 }
 
 enum CourseLevel {
@@ -137,4 +141,24 @@ model Lesson {
   updatedAt    DateTime @updatedAt
   chapter      Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   chapterId    String
+}
+
+model Enrollment {
+  id        String           @id @default(uuid())
+  amount    Int
+  status    EnrollmentStatus @default(Pending)
+  Course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId  String
+  User      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([userId, courseId]) //! tell prisma user id and course id is an unique id
+}
+
+enum EnrollmentStatus {
+  Pending
+  Active
+  Cancelled
 }
