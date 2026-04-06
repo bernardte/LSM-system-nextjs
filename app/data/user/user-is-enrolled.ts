@@ -7,7 +7,7 @@ export const checkIfCourseBought = async (courseId: string): Promise<boolean> =>
         headers: await headers(),
     });
 
-    if(session?.user){
+    if(!session?.user){
         return false;
     }
 

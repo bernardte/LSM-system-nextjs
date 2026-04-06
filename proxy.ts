@@ -97,7 +97,7 @@ export const config = {
   // Exclude static files so you don't waste Arcjet requests or proxy execution time
   // on things like images, CSS, and metadata files.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|api/auth).*)"
+    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|api/auth|api/webhook/stripe).*)"
   ]
 };
 

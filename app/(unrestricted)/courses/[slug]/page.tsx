@@ -256,7 +256,7 @@ const SlugPage = async ({ params }: { params: SlugPageParams }) => {
                 </ul>
               </div>
 
-                {isEnrolled ? (
+                {isEnrolled === true ? (
                   <Link href={"/dashboard"} >Watch Course</Link>
                 ): (
                   <EnrollmentButton courseId={course.id} />
