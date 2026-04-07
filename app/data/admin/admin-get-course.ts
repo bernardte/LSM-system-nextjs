@@ -2,7 +2,6 @@ import "server-only";
 import { requireAdmin } from "./require-admin";
 import { prisma } from "@/lib/prisma/db";
 import { notFound } from "next/navigation";
-import tr from "zod/v4/locales/tr.js";
 
 export const adminGetCourse = async (courseId: string) => {
     await requireAdmin();

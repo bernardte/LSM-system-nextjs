@@ -5,6 +5,7 @@ import { request } from "@arcjet/next";
 import { prisma } from "@/lib/prisma/db";
 import { ApiResponse } from "@/lib/types";
 import { courseSchema, CourseSchemaType } from "@/lib/zod/zodSchema";
+import { stripe } from "@/lib/stripe/stripe";
 
 const aj = arcjet.withRule(
   fixedWindow({
@@ -52,10 +53,26 @@ export const createCourse = async (
       };
     }
 
+    console.log("validated data: ", validation.data);
+
+    const stripeProduct = await stripe.products.create({
+      name: validation.data.title,
+      description: validation.data.description,
+      default_price_data: {
+        currency: "myr",
+        unit_amount: validation.data.price * 100
+      }
+    });
+
     await prisma.course.create({
       data: {
         ...validation.data,
-        userId: session?.user.id as string
+        stripePriceId: stripeProduct.default_price as string,
+        User: {
+          connect: {
+            id: session.user.id as string
+          }
+        }
       }
     });
 
@@ -73,3 +90,4 @@ export const createCourse = async (
     };
   }
 };
+       
