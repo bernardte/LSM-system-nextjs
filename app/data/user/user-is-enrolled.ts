@@ -1,6 +1,7 @@
 import { auth } from "@/lib/better-auth/auth";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma/db";
+import "server-only";
 
 export const checkIfCourseBought = async (courseId: string): Promise<boolean> => {
     const session = await auth.api.getSession({

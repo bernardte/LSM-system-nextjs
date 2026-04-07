@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma/db";
 import { requireAdmin } from "./require-admin";
+import "server-only";
 
 export async function adminGetDashboardStats() {
     await requireAdmin();

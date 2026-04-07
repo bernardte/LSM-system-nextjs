@@ -15,6 +15,7 @@ import {
   ChartTooltipContent,
   type ChartConfig
 } from "@/components/ui/chart";
+import { useMemo } from "react";
 
 export const description = "An interactive area chart";
 
@@ -42,15 +43,18 @@ interface ChartAreaInteractiveProps {
   data: { date: string; enrollment: number }[];
 }
 export function ChartAreaInteractive({ data } : ChartAreaInteractiveProps) {
+
+  const totalEnrollments = useMemo(() => data.reduce((acc, curr) => acc + curr.enrollment, 0), [data])
+
   return (
     <Card className="@container/card">
       <CardHeader>
         <CardTitle>Total Enrollments</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">
-            Total Enrollments for the last 30 days: 1200
+            Total Enrollments for the last 30 days: {totalEnrollments}
           </span>
-          <span className="@[540px]/card:hidden">Last 30 days: 1200</span>
+          <span className="@[540px]/card:hidden">Last 30 days: {totalEnrollments}</span>
         </CardDescription>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">

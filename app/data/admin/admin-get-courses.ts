@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma/db";
 import { requireAdmin } from "./require-admin";
+import "server-only";
 
 export async function adminGetCourses(){
     //! load for all data to show, if data have 1000 courses above, associate with pagination in future(associate with skeleton loading in UI)
