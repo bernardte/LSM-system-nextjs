@@ -309,7 +309,7 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
                             <Button
                               size={"icon"}
                               variant={"ghost"}
-                              className="flex items-center"
+                              className="ease-in-ou flex transform items-center transition"
                             >
                               {item.isOpen ? (
                                 <ChevronDown className="size-4" />
@@ -330,7 +330,7 @@ const CourseStructure = ({ data }: CourseStructureProps) => {
                         />
                       </div>
 
-                      <CollapsibleContent>
+                      <CollapsibleContent className="data-[state=opened]:animate-fade-in data-[state=closed]:animate-fade-out">
                         <div className="p-1">
                           <SortableContext
                             items={item.lessons.map((lesson) => lesson.id)}

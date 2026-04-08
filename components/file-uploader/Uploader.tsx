@@ -99,7 +99,8 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
             ...prev,
             uploading: false,
             progress: 0,
-            error: true
+            error: true,
+            objectUrl: undefined
           }));
 
           return;
@@ -156,7 +157,8 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
           ...prev,
           progress: 0,
           error: true,
-          uploading: true
+          uploading: false,
+          objectUrl: undefined,
         }));
       }
   }, [fileTypeAccepted, onChange]);
@@ -324,7 +326,7 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
     multiple: false,
     maxSize: fileTypeAccepted === "image" ? 5 * 1024 * 1024 : 5000 * 1024 * 1024, // 5mb for image and 5 GB for video file
     onDropRejected: rejectedFiles,
-    disabled: fileState.uploading || !!fileState.objectUrl
+    disabled: fileState.uploading
   });
 
   return (

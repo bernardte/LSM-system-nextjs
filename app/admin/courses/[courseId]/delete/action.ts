@@ -49,7 +49,7 @@ export const deleteCourse = async (courseId: string): Promise<ApiResponse> => {
 
         
 
-        revalidatePath("/admin/courses");
+        revalidatePath("/admin/courses", "page");
         return {
             status: "success",
             success: true,

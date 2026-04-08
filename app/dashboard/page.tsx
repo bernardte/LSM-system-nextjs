@@ -2,6 +2,7 @@ import EmptyState from "@/components/general/EmptyState";
 import { getAllCourses } from "../data/course/get-all-courses";
 import { getEnrolledCourses } from "../data/user/get-enrolled-courses";
 import PublicCourseCard from "../(unrestricted)/_components/PublicCourseCard";
+import Link from "next/link";
 
 export default async function DashboardPage() {
   const [courses, enrolledCourses] = await Promise.all([
@@ -38,7 +39,7 @@ export default async function DashboardPage() {
             {enrolledCourses.map(
               ({ Course: course }) => (
                 <div key={course.id} className="w-full">
-                  <PublicCourseCard data={course} />
+                  <Link key={course.id} href={`/dashboard/${course.slug}`}>{course.title}</Link>
                 </div>
               )
             )}

@@ -16,7 +16,7 @@ export const RenderState = ({ isDragActive }: { isDragActive: boolean }) => {
       </div>
       <p className="text-foreground text-base font-semibold">
         Drop your file here
-        <span className="text-primary font-bold"> click to upload</span>
+        <span className="text-primary font-bold">click to upload</span>
       </p>
       <Button className="mt-4" type="button">
         Select File
@@ -52,7 +52,7 @@ export const RenderUploadedState = ({
   handleRemoveFile: () => Promise<void>;
 }) => {
   return (
-    <div className="relative feiyo w-full h-full flex items-center justify-center">
+    <div className="feiyo relative flex h-full w-full items-center justify-center">
       {fileType === "image" ? (
         <Image
           src={previewUrl}
@@ -61,11 +61,7 @@ export const RenderUploadedState = ({
           className="object-contain p-2"
         />
       ) : (
-        <video 
-          src={previewUrl} 
-          controls 
-          className="h-full w-full rounded-md" 
-        />
+        <video src={previewUrl} controls className="h-full w-full rounded-md" />
       )}
       <Button
         type="button"
@@ -91,6 +87,24 @@ export const RenderUploadedState = ({
   );
 };
 
+// export const RenderUploadingState = ({
+//   progress,
+//   file
+// }: {
+//   progress: number;
+//   file: File;
+// }) => {
+//   return (
+//     <div className="flex flex-col items-center justify-center text-center">
+//       <p>{progress} %</p>
+//       <p className="text-foreground mt-2 text-sm font-medium">Uplaoding....</p>
+//       <p className="text-muted-foreground mt-1 max-w-xs truncate text-xs">
+//         {file.name}
+//       </p>
+//     </div>
+//   );
+// };
+
 export const RenderUploadingState = ({
   progress,
   file
@@ -98,10 +112,53 @@ export const RenderUploadingState = ({
   progress: number;
   file: File;
 }) => {
+  const radius = 50;
+  const stroke = 6;
+  const normalizedRadius = radius - stroke * 2;
+  const circumference = normalizedRadius * 2 * Math.PI;
+
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
   return (
     <div className="flex flex-col items-center justify-center text-center">
-      <p>{progress}</p>
-      <p className="text-foreground mt-2 text-sm font-medium">Uplaoding....</p>
+      {/* Circle Progress */}
+      <div className="relative">
+        <svg height={radius * 2} width={radius * 2}>
+          {/* Background circle */}
+          <circle
+            stroke="currentColor"
+            className="text-gray-200"
+            fill="transparent"
+            strokeWidth={stroke}
+            r={normalizedRadius}
+            cx={radius}
+            cy={radius}
+          />
+
+          {/* Progress circle */}
+          <circle
+            stroke="currentColor"
+            className="text-primary transition-all duration-300 ease-out -rotate-90 origin-center"
+            fill="transparent"
+            strokeWidth={stroke}
+            strokeDasharray={circumference + " " + circumference}
+            style={{ strokeDashoffset }}
+            strokeLinecap="round"
+            r={normalizedRadius}
+            cx={radius}
+            cy={radius}
+          />
+        </svg>
+
+        {/* Center Text */}
+        <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold">
+          {progress}%
+        </div>
+      </div>
+
+      {/* Text */}
+      <p className="text-foreground mt-4 text-sm font-medium">Uploading...</p>
+
       <p className="text-muted-foreground mt-1 max-w-xs truncate text-xs">
         {file.name}
       </p>
