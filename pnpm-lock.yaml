@@ -44,6 +44,9 @@ importers:
       '@prisma/client':
         specifier: ^7.2.0
         version: 7.6.0(prisma@7.6.0(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.3))(typescript@5.9.3)
+      '@prisma/nextjs-monorepo-workaround-plugin':
+        specifier: ^7.7.0
+        version: 7.7.0
       '@radix-ui/react-alert-dialog':
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -1063,6 +1066,9 @@ packages:
 
   '@prisma/get-platform@7.6.0':
     resolution: {integrity: sha512-ohZDwXvtmnbzOcutR2D13lDWpZP1wQjmPyztmt0AwXLzQI7q95EE7NYCvS+M6N6SivT+BM0NOqLmTH3wms4L3A==}
+
+  '@prisma/nextjs-monorepo-workaround-plugin@7.7.0':
+    resolution: {integrity: sha512-EWZ0wtla1i4xKG5k0L1tm9yAzxbbMjFO24QvSB6hLaP8v6Do5S26CjDqB5xWLl9mSGiDQJ4FvBddt+IpZf03Jg==}
 
   '@prisma/query-plan-executor@7.2.0':
     resolution: {integrity: sha512-EOZmNzcV8uJ0mae3DhTsiHgoNCuu1J9mULQpGCh62zN3PxPTd+qI9tJvk5jOst8WHKQNwJWR3b39t0XvfBB0WQ==}
@@ -5910,6 +5916,8 @@ snapshots:
   '@prisma/get-platform@7.6.0':
     dependencies:
       '@prisma/debug': 7.6.0
+
+  '@prisma/nextjs-monorepo-workaround-plugin@7.7.0': {}
 
   '@prisma/query-plan-executor@7.2.0': {}
 
