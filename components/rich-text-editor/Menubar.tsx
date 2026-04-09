@@ -21,7 +21,6 @@ import {
   ListOrderedIcon,
   Redo2Icon,
   Strikethrough,
-  Undo,
   Undo2Icon
 } from "lucide-react";
 import { useEffect, useState } from "react";

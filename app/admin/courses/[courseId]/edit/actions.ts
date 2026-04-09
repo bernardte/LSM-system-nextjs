@@ -75,7 +75,7 @@ export const editCourse = async (
       message: "Course update successfully",
       success: true
     };
-  } catch (error) {
+  } catch{
     return {
       status: "error",
       message: "Internal Server Error",
@@ -123,7 +123,7 @@ export const reorderLessons = async (
       message: "Lessons reordered successfully",
       success: true
     };
-  } catch (error) {
+  } catch{
     return {
       status: "error",
       message: "Failed to reorder lessons",
@@ -169,7 +169,7 @@ export const reorderChapters = async (
       message: "Chapters reordered successfully",
       success: true
     };
-  } catch (error) {
+  } catch{
     return {
       status: "error",
       message: "Failed to reorder chapters",
@@ -221,7 +221,7 @@ export const createChapter = async (
       message: "Chapter created successfully",
       success: true
     };
-  } catch (error) {
+  } catch{
     return {
       status: "error",
       message: "Failed to create chapter",
@@ -276,7 +276,7 @@ export const createLesson = async (
       message: "Lesson created successfully",
       success: true
     };
-  } catch (error) {
+  } catch {
     return {
       status: "error",
       message: "Failed to create Lesson",
@@ -365,7 +365,7 @@ export const deleteLesson = async ({
       message: "Lesson deleted successfully",
       success: true
     };
-  } catch (error) {
+  } catch {
     return {
       status: "error",
       message: "Failed to delete lesson",
@@ -456,7 +456,7 @@ export const deleteChapter = async ({
       message: "Chapter deleted successfully",
       success: true
     };
-  } catch (error) {
+  } catch {
     return {
       status: "error",
       message: "Failed to delete chapter",

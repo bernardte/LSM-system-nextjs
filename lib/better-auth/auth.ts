@@ -8,7 +8,7 @@ import { admin } from "better-auth/plugins";
 import { tryCatch } from "@/hooks/try-catch";
 
 if(env.NEXT_RUNTIME !== "nodejs"){
-  await tryCatch(Promise.resolve().then(() => require("server-only")));
+  await tryCatch(import("server-only"));
 }
 
 export const auth = betterAuth({

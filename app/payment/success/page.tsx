@@ -13,7 +13,7 @@ const PaymentSuccess = () => {
 
     useEffect(() => {
         triggerConfetti();
-    }, []);
+    }, [triggerConfetti]);
 
   return (
     <div className="w-full min-h-screen flex flex-1 justify-center items-center bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-4 transition-colors duration-300">
