@@ -17,7 +17,7 @@ import { authClient } from "@/lib/better-auth/auth-client";
 import { Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Suspense, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 const VerifyRequestPage = () => {
@@ -100,4 +100,10 @@ const VerifyRequestPage = () => {
   );
 };
 
-export default VerifyRequestPage;
+export default function VerifyRequestRoute(){
+  return (
+    <Suspense>
+      <VerifyRequestPage />
+    </Suspense>
+  )
+}
