@@ -27,11 +27,12 @@ model User {
 
   stripeCustomerId String? @unique
 
-  role       String?      @default("user")
-  banned     Boolean?     @default(false)
-  banReason  String?
-  banExpires DateTime?
-  enrollment Enrollment[]
+  role           String?          @default("user")
+  banned         Boolean?         @default(false)
+  banReason      String?
+  banExpires     DateTime?
+  enrollment     Enrollment[]
+  lessonProgress LessonProgress[]
 
   @@unique([email])
   @@map("user")
@@ -132,16 +133,17 @@ model Chapter {
 }
 
 model Lesson {
-  id           String   @id @default(uuid())
-  title        String
-  description  String? //! Optional(?)  description for the lesson represent in  
-  thumbnailKey String? //! Optional (?) thumbnail image for the lessson
-  videoKey     String? //! video url for the lesson
-  position     Int
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  chapter      Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  chapterId    String
+  id             String           @id @default(uuid())
+  title          String
+  description    String? //! Optional(?)  description for the lesson represent in  
+  thumbnailKey   String? //! Optional (?) thumbnail image for the lessson
+  videoKey       String? //! video url for the lesson
+  position       Int
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  chapter        Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  chapterId      String
+  lessonProgress LessonProgress[]
 }
 
 model Enrollment {
@@ -162,4 +164,18 @@ enum EnrollmentStatus {
   Pending
   Active
   Cancelled
+}
+
+model LessonProgress {
+  id        String   @unique @default(uuid())
+  complete  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lessonId String
+
+  @@unique([userId, lessonId])
 }

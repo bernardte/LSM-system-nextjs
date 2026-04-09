@@ -257,11 +257,16 @@ const SlugPage = async ({ params }: { params: SlugPageParams }) => {
                 </ul>
               </div>
 
-                {isEnrolled === true ? (
-                  <Link href={"/dashboard"} className={buttonVariants({ className: "w-full" })}>Watch Course</Link>
-                ): (
-                  <EnrollmentButton courseId={course.id} />
-                )}
+              {isEnrolled === true ? (
+                <Link
+                  href={"/dashboard"}
+                  className={buttonVariants({ className: "w-full" })}
+                >
+                  Watch Course
+                </Link>
+              ) : (
+                <EnrollmentButton courseId={course.id} />
+              )}
               <p className="text-muted-foreground mt-2 text-center text-sm">
                 30 Days Money-Back Guarantee
               </p>

@@ -116,7 +116,7 @@ export const reorderLessons = async (
     await prisma.$transaction(updates);
 
     //! revalidate the path to reflect next js cache changes on the frontend UI after the database update.
-    revalidatePath(`/admin/courses/${courseId}/edit`);
+    revalidatePath(`/admin/courses/${courseId}/edit`, "page");
 
     return {
       status: "success",
@@ -162,7 +162,7 @@ export const reorderChapters = async (
     //! bundle all update in one database call to ensure data consistency
     await prisma.$transaction(updates);
 
-    revalidatePath(`/admin/courses/${courseId}/edit`);
+    revalidatePath(`/admin/courses/${courseId}/edit`, "page");
 
     return {
       status: "success",
@@ -214,7 +214,7 @@ export const createChapter = async (
       });
     });
 
-    revalidatePath(`/admin/courses/${result.data.courseId}/edit`);
+    revalidatePath(`/admin/courses/${result.data.courseId}/edit`, "page");
 
     return {
       status: "success",
@@ -269,7 +269,7 @@ export const createLesson = async (
       });
     });
 
-    revalidatePath(`/admin/courses/${result.data.courseId}/edit`);
+    revalidatePath(`/admin/courses/${result.data.courseId}/edit`, "page");
 
     return {
       status: "success",
@@ -358,7 +358,7 @@ export const deleteLesson = async ({
         }
       })
     ]);
-    revalidatePath(`/admin/courses/${courseId}/edit`);
+    revalidatePath(`/admin/courses/${courseId}/edit`, "page");
 
     return {
       status: "success",
@@ -449,7 +449,7 @@ export const deleteChapter = async ({
       })
     ]);
 
-    revalidatePath(`/admin/courses/${courseId}/edit`);
+    revalidatePath(`/admin/courses/${courseId}/edit`, "page");
 
     return {
       status: "success",
