@@ -11,10 +11,16 @@ interface LessonItemProps {
     description: null | string;
   };
   slug: string;
+  isActive?: boolean;
+  complete: boolean;
 }
 
-export default async function LessonItem({ lesson, slug }: LessonItemProps) {
-  const lessonCompleted = true;
+export default function LessonItem({
+  lesson,
+  slug,
+  isActive,
+  complete: lessonCompleted
+}: LessonItemProps) {
 
   return (
     <Link
@@ -22,8 +28,11 @@ export default async function LessonItem({ lesson, slug }: LessonItemProps) {
         variant: lessonCompleted ? "secondary" : "outline",
         className: cn(
           "h-auto w-full justify-start rounded-none p-2.5 transition-all",
-          lessonCompleted === true &&
-            "border-green-300 bg-green-100 text-green-800 hover:bg-green-200 dark:border-green-700 dark:bg-green-900/30 dark:text-green-200 dark:hover:bg-green-900/50"
+          lessonCompleted &&
+            "border-green-300 bg-green-100 text-green-800 hover:bg-green-200 dark:border-green-700 dark:bg-green-900/30 dark:text-green-200 dark:hover:bg-green-900/50",
+          isActive &&
+            !lessonCompleted &&
+            "bg-primary/10 dark:bg-primary/20 border-primary/50 hover:bg-primary/20 dark:hover:bg-primary/30 text-primary"
         )
       })}
       href={`/dashboard/${slug}/${lesson.id}`}
@@ -37,19 +46,27 @@ export default async function LessonItem({ lesson, slug }: LessonItemProps) {
           ) : (
             <div
               className={cn(
-                "bg-background flex size-5 items-center justify-center rounded-full border-2"
+                "bg-background flex size-5 items-center justify-center rounded-full border-2",
+                isActive
+                  ? "border-primary bg-primary/10 dark:bg-primary/20"
+                  : "border-muted-foreground/60"
               )}
             >
-              <Play className={cn("size-2.5 fill-current")} />
+              <Play
+                className={cn(
+                  "size-2.5 fill-current",
+                  isActive ? "text-primary" : "text-muted-foreground"
+                )}
+              />
             </div>
           )}
         </div>
 
-        <div className="flex-1 text-left min-w-0">
+        <div className="min-w-0 flex-1 text-left space-y-2">
           <p
             className={cn(
               "truncate text-xs font-medium",
-              lessonCompleted && "text-green-800 dark:text-green-200"
+              lessonCompleted ? "text-green-800 dark:text-green-200" : isActive ? "text-primary font-semibold" : "text-foreground"
             )}
           >
             {lesson.position}. {lesson.title}
@@ -59,6 +76,8 @@ export default async function LessonItem({ lesson, slug }: LessonItemProps) {
               Completed
             </p>
           )}
+
+          {isActive && !lessonCompleted && <p className="text-[10px] text-primary">Current Watching</p> }
         </div>
       </div>
     </Link>

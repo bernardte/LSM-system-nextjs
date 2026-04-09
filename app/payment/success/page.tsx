@@ -3,7 +3,7 @@
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useConfetti } from "@/hooks/use-confetti";
-import { CheckCircle, ArrowLeft, HelpCircle, BookDashed, Receipt, LayoutDashboard } from "lucide-react";
+import { CheckCircle, ArrowLeft, HelpCircle, Receipt, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 

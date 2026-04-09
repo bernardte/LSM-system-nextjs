@@ -7,7 +7,6 @@ import {
   IconFileAi,
   IconFileDescription,
   IconHelp,
-  IconListDetails,
   IconSearch,
   IconSettings
 } from "@tabler/icons-react";

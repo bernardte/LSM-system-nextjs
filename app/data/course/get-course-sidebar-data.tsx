@@ -34,7 +34,17 @@ export async function getCourseSidebarData(slug: string) {
                 id: true,
                 description: true,
                 position: true,
-                title: true
+                title: true,
+                lessonProgress: {
+                  where: {
+                    userId: session.id
+                  },
+                  select: {
+                    id: true,
+                    lessonId: true,
+                    complete: true
+                  }
+                }
             }
           }
         }
