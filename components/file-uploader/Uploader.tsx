@@ -67,13 +67,13 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
       setFileState((prev) => ({
         ...prev,
         key: value,
-        objectUrl: useConstructUrl(value)
+        objectUrl: fileUrl
       }));
     }
   }, [value, fileTypeAccepted]);
 
-
-  const uploadFile = useCallback(async (file: File) => {
+  const uploadFile = useCallback(
+    async (file: File) => {
       setFileState((prev) => ({
         ...prev,
         uploading: true,
@@ -151,30 +151,34 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
           xhr.setRequestHeader("Content-Type", file.type); //* set the request header file type
           xhr.send(file); //* send the file to the server
         });
-      } catch (error) {
+      } catch {
         toast.error("Something went wrong");
         setFileState((prev) => ({
           ...prev,
           progress: 0,
           error: true,
           uploading: false,
-          objectUrl: undefined,
+          objectUrl: undefined
         }));
       }
-  }, [fileTypeAccepted, onChange]);
+    },
+    [fileTypeAccepted, onChange]
+  );
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
-      if (acceptedFiles.length > 0) {
-        const file = acceptedFiles[0];
+      if (acceptedFiles.length === 0) return;
+      const file = acceptedFiles[0];
 
-        // Tell browser i no need to allocate RAM memory anymore to preview image
-        if (fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
-          URL.revokeObjectURL(fileState.objectUrl as string);
+      // Tell browser i no need to allocate RAM memory anymore to preview image
+      setFileState((prev) => {
+        if (prev.objectUrl && !prev.objectUrl.startsWith("http")) {
+          URL.revokeObjectURL(prev.objectUrl);
         }
 
-        setFileState({
-          file: file,
+        return {
+          ...prev,
+          file,
           uploading: false,
           progress: 0,
           objectUrl: URL.createObjectURL(file),
@@ -182,10 +186,10 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
           id: uuidv4(),
           fileType: fileTypeAccepted,
           isDeleting: false
-        });
+        };
+      });
 
-        uploadFile(file);
-      }
+      uploadFile(file);
     },
     [fileState, uploadFile, fileTypeAccepted]
   );
@@ -240,7 +244,7 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
       });
 
       toast.success("File removed successfully");
-    } catch (error) {
+    } catch {
       toast.error("Error removing file. Please try again");
 
       setFileState((prev) => ({
@@ -311,9 +315,10 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
   };
 
   useEffect(() => {
+    const objectUrl = fileState.objectUrl;
     return () => {
-      if (fileState.objectUrl && !fileState.objectUrl?.startsWith("http")) {
-        URL.revokeObjectURL(fileState.objectUrl as string);
+      if (objectUrl && !objectUrl?.startsWith("http")) {
+        URL.revokeObjectURL(objectUrl as string);
       }
     };
   }, [fileState.objectUrl]);
@@ -324,7 +329,8 @@ const Uploader = ({ value, onChange, fileTypeAccepted }: UploaderProps) => {
       fileTypeAccepted === "video" ? { "video/*": [] } : { "image/*": [] },
     maxFiles: 1,
     multiple: false,
-    maxSize: fileTypeAccepted === "image" ? 5 * 1024 * 1024 : 5000 * 1024 * 1024, // 5mb for image and 5 GB for video file
+    maxSize:
+      fileTypeAccepted === "image" ? 5 * 1024 * 1024 : 5000 * 1024 * 1024, // 5mb for image and 5 GB for video file
     onDropRejected: rejectedFiles,
     disabled: fileState.uploading
   });

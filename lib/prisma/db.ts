@@ -5,7 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 
 if(env.NEXT_RUNTIME !== "nodejs"){
-  await tryCatch(Promise.resolve().then(() => require("server-only")));
+  await tryCatch(import("server-only"));
 }
 
 const globalForPrisma = globalThis as unknown as {

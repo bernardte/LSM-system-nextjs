@@ -6,7 +6,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger
 } from "@/components/ui/collapsible";
-import { Progress } from "@/components/ui/progress";
 import { ChevronRight, Play } from "lucide-react";
 import LessonItem from "./LessonItem";
 import { usePathname } from "next/navigation";

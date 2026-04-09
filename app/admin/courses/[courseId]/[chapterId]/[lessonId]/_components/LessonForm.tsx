@@ -27,7 +27,7 @@ import Link from "next/link";
 import { Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { updateLesson } from "../actions";
-import { startTransition, useTransition } from "react";
+import { useTransition } from "react";
 import { tryCatch } from "@/hooks/try-catch";
 import { useRouter } from "next/navigation";
 

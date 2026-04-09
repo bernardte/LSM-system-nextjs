@@ -8,7 +8,7 @@ import { authClient } from "@/lib/better-auth/auth-client";
 
 export default function Home() {
 
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session } = authClient.useSession();
 
   return (
     <>

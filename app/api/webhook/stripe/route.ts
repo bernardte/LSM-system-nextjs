@@ -21,7 +21,7 @@ export async function POST(req: Request){
         );
 
 
-    }catch(error){
+    }catch {
         return new Response("Webhook Error: ", { status: 400 });
     }
 

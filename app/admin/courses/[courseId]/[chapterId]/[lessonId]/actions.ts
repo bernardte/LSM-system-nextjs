@@ -36,7 +36,7 @@ export const updateLesson = async (values: LessonSchemaType, lessonId: string): 
             success: true,
             message: "Course updated successfully",
         }
-    } catch (error) {
+    } catch {
         return {
             status: "error",
             success: false,

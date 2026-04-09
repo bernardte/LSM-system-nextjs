@@ -56,7 +56,7 @@ export const deleteCourse = async (courseId: string): Promise<ApiResponse> => {
             message: "Course deleted successfully!"
         }
         
-    }catch(error){
+    }catch {
         return {
             status: "error",
             success: false,

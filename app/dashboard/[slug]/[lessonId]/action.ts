@@ -36,7 +36,7 @@ export async function markLessonComplete(
         message: "Progress updated",
         success: true
     }
-  } catch (error) {
+  } catch {
     return {
       status: "error",
       message: "Failed to mark lesson as complete ",
